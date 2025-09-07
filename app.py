@@ -4,24 +4,16 @@ import numpy as np
 from sklearn.linear_model import LinearRegression
 import matplotlib.pyplot as plt
 
-# --------------------------
-# Load Pension Dataset
-# --------------------------
 @st.cache_data
 def load_data():
     return pd.read_csv("pension_data.csv")
 
 df = load_data()
 
-# --------------------------
 # Sidebar Navigation
-# --------------------------
 st.sidebar.title("Capital Codex – Pension Fund Optimizer")
 user_type = st.sidebar.radio("Select Role:", ["Member", "Fund Manager", "Regulator"])
 
-# --------------------------
-# MEMBER DASHBOARD
-# --------------------------
 if user_type == "Member":
     st.title("👤 Member Dashboard")
     st.write("Personalized retirement insights")
@@ -29,12 +21,11 @@ if user_type == "Member":
     member_id = st.selectbox("Select Member ID:", df["MemberID"].unique())
     member = df[df["MemberID"] == member_id].iloc[0]
 
-    # Basic Details
     st.markdown(f"**Age:** {member.Age} | **Gender:** {member.Gender}")
     st.markdown(f"**Salary:** ${member.Salary:,} | **Years of Service:** {member.YearsOfService}")
     st.markdown(f"**Current Contribution %:** {member['Contribution%']}% | **Fund Value:** ${member.FundValue:,}")
 
-    # What-if Analysis
+    # Analysis
     st.subheader("📊 What-if Contribution Scenario")
     new_contribution = st.slider("Adjust Contribution %", 5, 20, int(member['Contribution%']))
     years_left = max(65 - member.Age, 0)
@@ -43,7 +34,7 @@ if user_type == "Member":
     st.success(f"💡 If you contribute **{new_contribution}%**, "
                f"your projected retirement fund = **${round(future_value, 2):,}** at age 65.")
 
-    # Simple Visualization
+    # Visual
     fig, ax = plt.subplots()
     ax.bar(["Current Fund"], [member.FundValue], color="blue", label="Current")
     ax.bar(["Projected Fund"], [future_value], color="green", label="Projected")
@@ -51,9 +42,6 @@ if user_type == "Member":
     ax.legend()
     st.pyplot(fig)
 
-# --------------------------
-# FUND MANAGER DASHBOARD
-# --------------------------
 elif user_type == "Fund Manager":
     st.title("💼 Fund Manager Dashboard")
     st.write("Portfolio and liability insights")
@@ -82,9 +70,6 @@ elif user_type == "Fund Manager":
     st.info("🔍 Forecast suggests liabilities grow sharply after age 55. "
             "Adjust portfolio allocations to manage long-term risk.")
 
-# --------------------------
-# REGULATOR DASHBOARD
-# --------------------------
 elif user_type == "Regulator":
     st.title("📜 Regulator Dashboard")
     st.write("Compliance and solvency checks")
@@ -103,6 +88,5 @@ elif user_type == "Regulator":
     st.subheader("⚠️ High-Risk Member Summary")
     st.dataframe(risky[["MemberID", "Age", "Salary", "FundValue", "RiskProfile"]].head(10))
 
-    # Download Compliance Report
     csv = df.to_csv(index=False).encode("utf-8")
     st.download_button("⬇️ Download Compliance Report", csv, "compliance_report.csv", "text/csv")
